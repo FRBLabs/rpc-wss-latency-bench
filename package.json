@@ -1,0 +1,29 @@
+{
+  "name": "@frblabs/rpc-wss-latency-bench",
+  "version": "1.0.0",
+  "description": "Zero-dependency reproducible CLI to measure EVM HTTP/WSS RPC latency and Solana Jito Block Engine cold vs. reused socket overhead.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "rpc-wss-bench": "./bench.mjs"
+  },
+  "scripts": {
+    "bench": "node ./bench.mjs",
+    "bench:jito": "node ./bench.mjs --suite=jito",
+    "bench:evm": "node ./bench.mjs --suite=evm"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "homepage": "https://ai-frb.com/ecosystem-research",
+  "keywords": [
+    "mev",
+    "rpc",
+    "websocket",
+    "jito",
+    "solana",
+    "ethereum",
+    "latency",
+    "benchmark"
+  ]
+}
