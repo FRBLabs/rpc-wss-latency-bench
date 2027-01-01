@@ -2,9 +2,11 @@
 
 Zero-dependency, reproducible Node.js CLI to measure **EVM JSON-RPC HTTP/WSS latency** and **Solana Jito Block Engine cold TCP/TLS vs. reused-socket overhead** from your own execution host.
 
+- **Jito Connection Cost Lab (local JSON comparator):** [ai-frb.com/research/jito-connection-reuse](https://ai-frb.com/research/jito-connection-reuse)
+- **WSS Gap Replay (`newHeads` continuity inspector):** [ai-frb.com/tools/wss-latency-test#continuity](https://ai-frb.com/tools/wss-latency-test#continuity)
+- **Preflight simulation invalidation fixtures (MIT):** [FRBLabs/preflight-fixtures](https://github.com/FRBLabs/preflight-fixtures)
 - **Methodology specification:** [WSS/RPC Measurement Methodology](https://ai-frb.com/research/wss-rpc-measurement-methodology.md)
-- **Published Q4 2026 raw datasets (CSV/JSON):** [FRB Ecosystem Research](https://ai-frb.com/ecosystem-research) & [Q4 2026 Latency Benchmark Report](https://ai-frb.com/blog/multi-chain-rpc-jito-latency-benchmark-q4-2026)
-- **Browser-side EVM WebSocket tester:** [ai-frb.com/tools/wss-latency-test](https://ai-frb.com/tools/wss-latency-test)
+- **Published 2026-11-24 raw datasets (CSV/JSON):** [FRB Ecosystem Research](https://ai-frb.com/ecosystem-research) & [Latency Benchmark Report](https://ai-frb.com/blog/multi-chain-rpc-jito-latency-benchmark-q4-2026)
 
 ## Why This Exists
 
@@ -23,7 +25,25 @@ node ./bench.mjs --suite=jito --out=jito-local-observation.json
 
 # Run only EVM endpoints
 node ./bench.mjs --suite=evm --out=evm-local-observation.json
+
+# Replay an eth_subscribe("newHeads") continuity trace locally (BigInt safe)
+node ./heads.mjs --in=trace.json --out=trace-summary.json
+
+# Run unit tests for newHeads continuity classification (5 cases)
+node --test test/run-head-trace.mjs
 ```
+
+### `newHeads` Continuity Classifications (`heads.mjs` / `lib/head-trace.mjs`)
+
+| Input Pattern | Classification |
+| --- | --- |
+| `100, 101, 102` | `continuous` |
+| `100, 102, 101` | `late` + `candidate_gap` |
+| `100a, 100a` | `duplicate` |
+| `100a, 100b` | `competing_heads` |
+| `100, disconnect, 103` | `disconnect_window` |
+
+Per [Geth Pub/Sub documentation](https://geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub), repeated heights or skipped intermediate heads can occur legitimately during reorgs or multi-block imports. Classifications record what the client socket observed without accusing providers of packet loss.
 
 ## Design Principles
 
